@@ -100,7 +100,7 @@ a { color: inherit; }
   min-height: 2.9rem; padding: 0.65rem 1.25rem; border-radius: 6px;
   font-weight: 620; font-size: 0.975rem; text-decoration: none;
   border: 2px solid transparent; overflow-wrap: anywhere;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
 }
 .btn--primary { background: var(--amber); color: var(--night-3); }
 .btn--primary:hover { background: #f7b65c; }
@@ -182,7 +182,7 @@ a { color: inherit; }
 .tk-c { color: #7d8aa3; font-style: italic; }
 .tk-h { color: #fff; font-weight: 700; }
 
-/* único momento de animação: os três arquivos entram em sequência */
+/* entrada do hero: os três arquivos chegam em sequência (demais animações no bloco "movimento") */
 @media (prefers-reduced-motion: no-preference) {
   .file { opacity: 0; transform: translateY(10px); animation: file-in 0.5s ease-out forwards; }
   .file--spec { animation-delay: 0.15s; }
@@ -326,6 +326,28 @@ a { color: inherit; }
 .notfound h1 { font-size: var(--t-xl); }
 .notfound p { color: var(--muted); max-width: 32rem; }
 .notfound a { font-weight: 600; color: var(--violet-ink); }
+
+/* ---------- movimento ---------- */
+/* Tudo em CSS (a CSP proíbe script) e só para quem não pediu movimento reduzido. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .btn:hover { transform: translateY(-2px); }
+  .btn:active { transform: none; }
+
+  /* o tracejado âmbar "corre" no sentido pipeline → AWS */
+  .bp-wire--iac { animation: wire-flow 1.2s linear infinite; }
+
+  /* revelação ao rolar, sem JS; navegador sem suporte mostra o conteúdo parado */
+  @supports (animation-timeline: view()) {
+    .section__intro, .steps li, .pillar, .arch__figure, .work__item,
+    .timeline__item, .edu > div, .contact__inner {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+}
+@keyframes wire-flow { to { stroke-dashoffset: -8; } }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
 
 /* ---------- responsivo ---------- */
 @media (max-width: 1000px) {
