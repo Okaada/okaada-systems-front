@@ -13,7 +13,7 @@ public/                 ← único diretório publicado
   en/index.html         ← inglês
   en/404.html
   _headers              ← CSP e cabeçalhos de segurança (Cloudflare Pages)
-  assets/site.css
+  assets/site.<hash>.css
   assets/fonts/         ← Archivo variável, self-hosted (OFL)
   .well-known/security.txt
 scripts/check-static.mjs  ← guarda de CI: impede script/estilo inline e arquivos sensíveis em public/
@@ -28,7 +28,7 @@ PT-BR em `/` e EN em `/en/`, ligados por `hreflang` no `<head>` e no `sitemap.xm
 
 ## Alterar o CSS
 
-A Cloudflare mantém o CSS em cache por horas. Ao mudar `site.css`, atualize o `?v=` do link nos quatro HTMLs; `npm run validate` falha e mostra o valor certo se ele estiver desatualizado.
+A Cloudflare mantém o CSS em cache por horas, então o nome do arquivo leva o hash do conteúdo. Ao mudar o CSS, renomeie `site.<hash>.css` e atualize o link nos quatro HTMLs; `npm run validate` falha e mostra o nome certo.
 
 ## Rodar localmente
 
