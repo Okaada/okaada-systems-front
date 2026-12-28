@@ -1,7 +1,7 @@
 // Guarda de CI: garante que nada quebre a CSP estrita definida em public/_headers.
 // Sem dependências — só módulos nativos do Node.
 import { readFileSync, readdirSync, statSync } from "node:fs";
-import { join, extname } from "node:path";
+import { basename, extname, join } from "node:path";
 import { createHash } from "node:crypto";
 
 const ROOT = "public";
@@ -16,9 +16,14 @@ function walk(dir) {
 
 const files = walk(ROOT);
 
-// a Cloudflare guarda o CSS por horas: a URL precisa mudar junto com o conteúdo
-const cssHash = createHash("sha256").update(readFileSync(join(ROOT, "assets/site.css"))).digest("hex").slice(0, 8);
-const cssHref = `/assets/site.css?v=${cssHash}`;
+// Hash no nome do arquivo, não em ?v=: durante o deploy a Cloudflare pode guardar por horas o CSS
+// antigo sob a URL nova. Com nome novo, o deploy antigo responde 404, que não vai para o cache.
+const cssFiles = files.filter((f) => /^site\..*css$/.test(basename(f)));
+if (cssFiles.length !== 1) errors.push(`assets/: esperado um único site.<hash>.css, achei ${cssFiles.length}`);
+const cssHash = cssFiles[0] && createHash("sha256").update(readFileSync(cssFiles[0])).digest("hex").slice(0, 8);
+const cssName = `site.${cssHash}.css`;
+const cssHref = `/assets/${cssName}`;
+if (cssFiles[0] && basename(cssFiles[0]) !== cssName) errors.push(`${cssFiles[0]}: conteúdo mudou, renomeie para ${cssName}`);
 
 for (const file of files.filter((f) => extname(f) === ".html")) {
   const html = readFileSync(file, "utf8");
