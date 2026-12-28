@@ -26,6 +26,10 @@ Tudo fora de `public/` (README, package.json, workflows) **não** é publicado.
 
 PT-BR em `/` e EN em `/en/`, ligados por `hreflang` no `<head>` e no `sitemap.xml`. Ao alterar conteúdo, atualize as duas versões no mesmo PR.
 
+## Alterar o CSS
+
+A Cloudflare mantém o CSS em cache por horas. Ao mudar `site.css`, atualize o `?v=` do link nos quatro HTMLs; `npm run validate` falha e mostra o valor certo se ele estiver desatualizado.
+
 ## Rodar localmente
 
 ```bash

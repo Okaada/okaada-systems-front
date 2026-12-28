@@ -2,6 +2,7 @@
 // Sem dependências — só módulos nativos do Node.
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, extname } from "node:path";
+import { createHash } from "node:crypto";
 
 const ROOT = "public";
 const errors = [];
@@ -15,6 +16,10 @@ function walk(dir) {
 
 const files = walk(ROOT);
 
+// a Cloudflare guarda o CSS por horas: a URL precisa mudar junto com o conteúdo
+const cssHash = createHash("sha256").update(readFileSync(join(ROOT, "assets/site.css"))).digest("hex").slice(0, 8);
+const cssHref = `/assets/site.css?v=${cssHash}`;
+
 for (const file of files.filter((f) => extname(f) === ".html")) {
   const html = readFileSync(file, "utf8");
   const rules = [
@@ -25,6 +30,7 @@ for (const file of files.filter((f) => extname(f) === ".html")) {
     [/(src|href)\s*=\s*["']http:\/\//i, "recurso via http:// sem TLS"],
     [/(src)\s*=\s*["']https?:\/\//i, "recurso carregado de domínio externo"],
   ];
+  if (!html.includes(`href="${cssHref}"`)) errors.push(`${file}: CSS desatualizado, use href="${cssHref}"`);
   for (const [re, msg] of rules) if (re.test(html)) errors.push(`${file}: ${msg}`);
 
   // mailto: precisa de <!--email_off--> — senão a ofuscação da Cloudflare injeta um script
