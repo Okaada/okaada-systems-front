@@ -20,6 +20,11 @@
   <meta property="og:title" content="Okada Systems — Sistemas em C# para o mercado financeiro">
   <meta property="og:description" content="Câmbio, derivativos e precificação em tempo real, da especificação à produção na AWS.">
   <meta property="og:url" content="https://okadasystems.com.br/">
+  <meta property="og:image" content="https://okadasystems.com.br/assets/og-pt.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Okada Systems — Sistemas em C# para o mercado financeiro">
+  <meta name="twitter:card" content="summary_large_image">
 
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
@@ -40,9 +45,9 @@
       </a>
       <nav aria-label="Seções">
         <ul class="nav">
-          <li><a href="#como-entrego">Como entrego</a></li>
-          <li><a href="#servicos">Serviços</a></li>
           <li><a href="#trabalhos">Trabalhos</a></li>
+          <li><a href="#servicos">Serviços</a></li>
+          <li><a href="#como-entrego">Como entrego</a></li>
           <li><a class="nav__cta" href="#contato">Contato</a></li>
           <li><a class="nav__lang" href="/en/" hreflang="en" lang="en">English</a></li>
         </ul>
@@ -57,11 +62,13 @@
           <h1 id="hero-title">Sistemas em C# para o mercado financeiro, da especificação à produção na AWS.</h1>
           <p class="hero__lede">Já desenvolvi aplicações de câmbio e derivativos em C# e .NET, com baixa latência, protocolo FIX e precificação em tempo real. Na Okada Systems, minha consultoria, cuido do sistema e da infraestrutura AWS onde ele roda, com Terraform. Você aprova a especificação antes de qualquer linha de código.</p>
           <div class="hero__actions">
-            <!--email_off--><a class="btn btn--primary" href="mailto:contato@okadasystems.com.br?subject=Projeto%20de%20software%20e%20cloud">Falar sobre seu projeto</a><!--/email_off-->
-            <a class="btn btn--ghost" href="#como-entrego">Como entrego</a>
+            <!--email_off--><a class="btn btn--primary" href="mailto:contato@okadasystems.com.br?subject=Sistema%20para%20o%20mercado%20financeiro">Falar sobre seu projeto</a><!--/email_off-->
+            <a class="btn btn--ghost" href="#cambio">Ver trabalho em câmbio</a>
           </div>
-          <ul class="hero__creds" aria-label="Credenciais">
-            <li>HashiCorp Certified: Terraform Associate</li>
+          <p class="hero__mail">Ou escreva para <!--email_off--><span>contato@okadasystems.com.br</span><!--/email_off--></p>
+          <ul class="hero__creds" aria-label="Experiência">
+            <li>Itaú Unibanco, engenharia de câmbio e derivativos, 2021 a 2025</li>
+            <li>Desenvolvimento de software desde 2019</li>
             <li>Pós-graduação em Offensive Cyber Security, FIAP</li>
           </ul>
         </div>
@@ -70,29 +77,134 @@
           <figure class="file file--spec">
             <figcaption class="file__bar"><span class="file__step">1</span><span class="file__name">spec.md</span><span class="file__kind">Especificação</span></figcaption>
             <pre tabindex="0"><code><span class="tk-h">## Cotação de câmbio em tempo real</span>
-- GET /quotes/{pair}: bid, ask, spread
-- p99 abaixo de 50 ms
-- Apenas clientes autenticados</code></pre>
+- WebSocket por par: bid, ask, spread
+- Tick com mais de 500 ms suspende o par
+- Ao reconectar, reenvia a última cotação</code></pre>
           </figure>
           <figure class="file file--app">
-            <figcaption class="file__bar"><span class="file__step">2</span><span class="file__name">QuotesEndpoint.cs</span><span class="file__kind">Aplicação</span></figcaption>
-            <pre tabindex="0"><code>app.<span class="tk-f">MapGet</span>(<span class="tk-s">"/quotes/{pair}"</span>,
-    <span class="tk-k">async</span> (<span class="tk-k">string</span> pair, <span class="tk-t">IQuoteService</span> svc) =&gt;
-        <span class="tk-k">await</span> svc.<span class="tk-f">GetAsync</span>(pair) <span class="tk-k">is</span> { } q
-            ? <span class="tk-t">Results</span>.<span class="tk-f">Ok</span>(q)
-            : <span class="tk-t">Results</span>.<span class="tk-f">NotFound</span>())
-   .<span class="tk-f">RequireAuthorization</span>();</code></pre>
+            <figcaption class="file__bar"><span class="file__step">2</span><span class="file__name">QuoteHandler.cs</span><span class="file__kind">Aplicação</span></figcaption>
+            <pre tabindex="0"><code><span class="tk-c">// consumidor do ring buffer (Disruptor)</span>
+<span class="tk-k">public void</span> <span class="tk-f">OnEvent</span>(<span class="tk-t">Tick</span> t, <span class="tk-k">long</span> seq, <span class="tk-k">bool</span> end)
+{
+    <span class="tk-k">if</span> (t.Age &gt; MaxAge)
+        hub.<span class="tk-f">Suspend</span>(t.Pair);
+    <span class="tk-k">else</span>
+        hub.<span class="tk-f">Publish</span>(pricer.<span class="tk-f">Quote</span>(t));
+}</code></pre>
           </figure>
           <figure class="file file--infra">
             <figcaption class="file__bar"><span class="file__step">3</span><span class="file__name">quotes.tf</span><span class="file__kind">Infraestrutura</span></figcaption>
             <pre tabindex="0"><code><span class="tk-k">resource</span> <span class="tk-s">"aws_ecs_service"</span> <span class="tk-s">"quotes"</span> {
-  name          = <span class="tk-s">"quotes-api"</span>
+  name          = <span class="tk-s">"quotes"</span>
   cluster       = aws_ecs_cluster.main.id
   launch_type   = <span class="tk-s">"FARGATE"</span>
   desired_count = <span class="tk-n">2</span>
   <span class="tk-c"># task definition e rede omitidas</span>
 }</code></pre>
           </figure>
+          <p class="flow__note">Exemplo ilustrativo. Não é código de cliente nem de empregador.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="trabalhos" aria-labelledby="work-title">
+      <div class="wrap">
+        <h2 id="work-title">Trabalhos selecionados</h2>
+
+        <article class="case" id="cambio" aria-labelledby="case-title">
+          <div class="case__head">
+            <h3 id="case-title">Câmbio e derivativos no Itaú Unibanco</h3>
+            <p>Entre setembro de 2021 e março de 2025, fiz parte do time de engenharia de câmbio e derivativos do banco. Trabalhei do preço que chega do mercado à tela de quem opera.</p>
+            <a class="case__cta" href="#contato">Falar sobre um sistema parecido</a>
+          </div>
+          <dl class="case__facts">
+            <div>
+              <dt>Baixa latência</dt>
+              <dd>Serviços de câmbio à vista e derivativos sobre ring buffer, no padrão Disruptor.</dd>
+            </div>
+            <div>
+              <dt>Preço em tempo real</dt>
+              <dd>Taxas com spread transmitidas por WebSocket até microfrontends.</dd>
+            </div>
+            <div>
+              <dt>Integração com o mercado</dt>
+              <dd>Mensagens FIX e FpML e integração com Bloomberg.</dd>
+            </div>
+            <div>
+              <dt>Histórico e testes</dt>
+              <dd>Plataforma de histórico de operações e testes de integração com BDD.</dd>
+            </div>
+          </dl>
+          <p class="case__note">Trabalho feito como funcionário do banco. O Itaú Unibanco não é cliente da Okada Systems.</p>
+        </article>
+
+        <div class="work">
+          <article class="work__item work__item--cloud">
+            <h3>Migração completa de plataforma da GCP para a AWS</h3>
+            <p>Planejamento e execução da troca de nuvem de uma plataforma em produção: contêineres, bancos de dados e armazenamento de arquivos, com a operação seguindo durante a mudança.</p>
+          </article>
+          <article class="work__item work__item--cloud">
+            <h3>Cadeia de suprimentos endurecida em vários times</h3>
+            <p>Durante uma onda de ataques a pacotes npm, padronizei o bloqueio de scripts de instalação, a rotação de credenciais e a revisão de workflows em todos os times de produto.</p>
+          </article>
+          <article class="work__item work__item--app">
+            <h3>App de finanças com criptografia por usuário</h3>
+            <p>Projeto próprio em Cloudflare Workers e D1: chave derivada por usuário com HKDF, campos cifrados em AES-256-GCM e dados tratados conforme a LGPD.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tint" id="servicos" aria-labelledby="services-title">
+      <div class="wrap">
+        <div class="section__intro">
+          <h2 id="services-title">O que eu faço</h2>
+          <p>Software e a infraestrutura onde ele roda, em projetos fechados ou acompanhamento contínuo, sempre versionados no seu repositório.</p>
+        </div>
+        <div class="pillars">
+          <div class="pillar pillar--lead">
+            <h3 class="pillar__title">Sistemas para o mercado financeiro</h3>
+            <ul class="pillar__list">
+              <li>
+                <h4>Precificação e distribuição</h4>
+                <p>Cotações com bid, ask e spread em tempo real via WebSocket, com ring buffer no padrão Disruptor.</p>
+              </li>
+              <li>
+                <h4>Conectividade de mercado</h4>
+                <p>Protocolo FIX e integração com Bloomberg para câmbio à vista e derivativos.</p>
+              </li>
+              <li>
+                <h4>Derivativos e histórico</h4>
+                <p>Mensagens FpML e plataformas de histórico de operações.</p>
+              </li>
+            </ul>
+          </div>
+          <div class="pillar">
+            <h3 class="pillar__title">Aplicações e APIs</h3>
+            <ul class="pillar__list">
+              <li>
+                <h4>C# e .NET</h4>
+                <p>Serviços em ASP.NET Core com testes automatizados, prontos para rodar em contêineres na AWS.</p>
+              </li>
+              <li>
+                <h4>Python</h4>
+                <p>FastAPI e funções Lambda quando o time ou o problema pedem essa stack.</p>
+              </li>
+            </ul>
+          </div>
+          <div class="pillar pillar--cloud">
+            <h3 class="pillar__title">Cloud e infraestrutura AWS</h3>
+            <ul class="pillar__list">
+              <li>
+                <h4>Arquitetura, migração e Terraform</h4>
+                <p>ECS Fargate, RDS, S3, Lambda e Step Functions, com pipelines no GitHub Actions e OIDC no lugar de chaves fixas.</p>
+              </li>
+              <li>
+                <h4>Segurança, custos e LGPD</h4>
+                <p>IAM de privilégio mínimo, WAF na Cloudflare, defesa contra pacotes comprometidos, tags obrigatórias e trilha de auditoria.</p>
+              </li>
+            </ul>
+          </div>
         </div>
       </div>
     </section>
@@ -100,8 +212,8 @@
     <section class="section" id="como-entrego" aria-labelledby="sdd-title">
       <div class="wrap">
         <div class="section__intro">
-          <h2 id="sdd-title">Especificação primeiro, código rápido depois.</h2>
-          <p>Trabalho com Spec-Driven Development. Antes de qualquer linha de código, escrevemos juntos o que o sistema precisa fazer. Com a especificação aprovada, a implementação avança assistida por agentes de IA, e cada critério de aceite vira teste automatizado.</p>
+          <h2 id="sdd-title">Especificação aprovada, código rastreável.</h2>
+          <p>Trabalho com Spec-Driven Development. Escrevemos juntos o que o sistema precisa fazer, e só depois começa a implementação. Uso agentes de IA para avançar mais rápido, reviso cada passo e transformo cada critério de aceite em teste automatizado.</p>
         </div>
         <ol class="steps">
           <li>
@@ -125,201 +237,175 @@
             <p>Os critérios de aceite rodam como testes no pipeline, que só publica na AWS o que passa.</p>
           </li>
         </ol>
-        <p class="aside">Por que é mais rápido: a ambiguidade é resolvida no papel, onde mudar custa minutos, e não depois do deploy, onde custa semanas. E você recebe a especificação junto com o código, então o próximo time não começa do zero.</p>
-      </div>
-    </section>
-
-    <section class="section section--tint" id="servicos" aria-labelledby="servicos-title">
-      <div class="wrap">
-        <div class="section__intro">
-          <h2 id="servicos-title">O que eu faço</h2>
-          <p>Software e a infraestrutura onde ele roda, em projetos fechados ou acompanhamento contínuo, sempre versionados no seu repositório.</p>
-        </div>
-        <div class="pillars">
-          <div class="pillar pillar--app">
-            <h3 class="pillar__title">Desenvolvimento de aplicações</h3>
-            <ul class="pillar__list">
-              <li>
-                <h4>Aplicações e APIs em C# e .NET</h4>
-                <p>Serviços em ASP.NET Core com testes automatizados, prontos para rodar em contêineres na AWS.</p>
-              </li>
-              <li>
-                <h4>Sistemas para o mercado financeiro</h4>
-                <p>Câmbio, derivativos e precificação em tempo real: ring buffer no padrão Disruptor, protocolo FIX, FpML, integração com Bloomberg e cotações via WebSocket.</p>
-              </li>
-              <li>
-                <h4>APIs e automações em Python</h4>
-                <p>FastAPI e funções Lambda quando o time ou o problema pedem essa stack.</p>
-              </li>
-            </ul>
-          </div>
-          <div class="pillar pillar--cloud">
-            <h3 class="pillar__title">Cloud e infraestrutura AWS</h3>
-            <ul class="pillar__list">
-              <li>
-                <h4>Arquitetura e migração</h4>
-                <p>ECS Fargate, RDS, S3, Lambda e Step Functions, e migrações entre nuvens ou regiões sem parar o negócio.</p>
-              </li>
-              <li>
-                <h4>Terraform e CI/CD</h4>
-                <p>Módulos, estado remoto protegido e pipelines no GitHub Actions com OIDC no lugar de chaves fixas.</p>
-              </li>
-              <li>
-                <h4>Segurança e cadeia de suprimentos</h4>
-                <p>IAM de privilégio mínimo, WAF na Cloudflare, actions fixadas por SHA e defesa contra pacotes comprometidos.</p>
-              </li>
-              <li>
-                <h4>Governança de custos e LGPD</h4>
-                <p>Tags obrigatórias, recursos órfãos sob controle e trilha de auditoria alinhada à LGPD.</p>
-              </li>
-            </ul>
-          </div>
-        </div>
+        <p class="aside">A ambiguidade é resolvida no papel, onde mudar custa minutos, e não depois do deploy, onde custa semanas. Você recebe a especificação junto com o código, então o próximo time não começa do zero.</p>
       </div>
     </section>
 
     <section class="arch" aria-labelledby="arch-title">
       <div class="wrap arch__grid">
         <div class="arch__text">
-          <h2 id="arch-title">Onde suas aplicações rodam</h2>
-          <p>Um desenho típico: borda protegida pela Cloudflare, APIs .NET em contêineres sem servidor para administrar e todo o ambiente provisionado por pipeline, sem chave de acesso fixa.</p>
-          <p>Nada criado à mão no console. Tudo revisável em pull request.</p>
+          <h2 id="arch-title">Do preço de mercado à mesa</h2>
+          <p>Um desenho de referência para distribuir cotações: o serviço .NET recebe os preços, calcula o spread e transmite para a mesa por WebSocket. Cada operação fica no histórico, e a trilha de auditoria vai para o S3.</p>
+          <p>Nada criado à mão no console. O ambiente inteiro nasce de um pipeline, sem chave de acesso fixa, e tudo é revisável em pull request.</p>
         </div>
         <figure class="arch__figure">
-          <svg viewBox="0 0 480 440" role="img" aria-labelledby="bp-title bp-desc">
-            <title id="bp-title">Arquitetura de referência na AWS</title>
-            <desc id="bp-desc">Usuários acessam pela Cloudflare, que protege APIs .NET em ECS Fargate na AWS, com RDS e S3. GitHub Actions executa o Terraform, que provisiona todo o ambiente usando OIDC.</desc>
+          <svg viewBox="0 0 360 494" role="img" aria-labelledby="bp-title bp-desc">
+            <title id="bp-title">Arquitetura de referência para distribuição de cotações na AWS</title>
+            <desc id="bp-desc">Fontes de preço enviam dados por FIX a um serviço de preços .NET em ECS Fargate, dentro de uma VPC privada na AWS. A mesa de operações acessa pela Cloudflare e por um balanceador de carga. O serviço grava o histórico no RDS, dentro da VPC, e a auditoria no S3, fora dela. GitHub Actions e Terraform provisionam o ambiente usando OIDC.</desc>
+            <defs>
+              <marker id="bp-tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="bp-tip" d="M0 0 8 4 0 8Z"/></marker>
+              <marker id="bp-tip-iac" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="bp-tip--iac" d="M0 0 8 4 0 8Z"/></marker>
+            </defs>
 
-            <rect class="bp-cloud" x="150" y="140" width="320" height="290" rx="4"/>
-            <rect class="bp-cloud-tag" x="150" y="140" width="96" height="26"/>
-            <text class="bp-cloud-label" x="160" y="158">AWS Cloud</text>
-            <rect class="bp-vpc" x="166" y="182" width="288" height="232" rx="4"/>
-            <text class="bp-vpc-label" x="178" y="202">VPC privada</text>
+            <rect class="bp-cloud" x="10" y="150" width="340" height="250" rx="4"/>
+            <rect class="bp-cloud-tag" x="10" y="150" width="46" height="22"/>
+            <text class="bp-cloud-label" x="33" y="165" text-anchor="middle">AWS</text>
+            <rect class="bp-vpc" x="22" y="184" width="228" height="204" rx="4"/>
+            <text class="bp-vpc-label" x="32" y="202">VPC privada</text>
 
-            <circle class="bp-node" cx="60" cy="58" r="22"/>
-            <text class="bp-label" x="60" y="104" text-anchor="middle">Usuários</text>
+            <rect class="bp-node" x="10" y="10" width="140" height="48" rx="6"/>
+            <text class="bp-title" x="80" y="31" text-anchor="middle">Fontes de preço</text>
+            <text class="bp-label" x="80" y="48" text-anchor="middle">FIX, Bloomberg</text>
 
-            <rect class="bp-node" x="190" y="30" width="230" height="56" rx="6"/>
-            <text class="bp-title" x="305" y="54" text-anchor="middle">Cloudflare</text>
-            <text class="bp-label" x="305" y="73" text-anchor="middle">WAF, CDN, TLS</text>
+            <rect class="bp-node" x="204" y="10" width="146" height="48" rx="6"/>
+            <text class="bp-title" x="277" y="31" text-anchor="middle">Mesa</text>
+            <text class="bp-label" x="277" y="48" text-anchor="middle">WebSocket</text>
 
-            <rect class="bp-node bp-node--app" x="210" y="216" width="190" height="56" rx="6"/>
-            <text class="bp-title" x="305" y="240" text-anchor="middle">ECS Fargate</text>
-            <text class="bp-label" x="305" y="259" text-anchor="middle">APIs .NET</text>
+            <rect class="bp-node" x="204" y="82" width="146" height="44" rx="6"/>
+            <text class="bp-title" x="277" y="101" text-anchor="middle">Cloudflare</text>
+            <text class="bp-label" x="277" y="117" text-anchor="middle">WAF, TLS</text>
 
-            <rect class="bp-node" x="184" y="334" width="120" height="56" rx="6"/>
-            <text class="bp-title" x="244" y="367" text-anchor="middle">RDS</text>
-            <rect class="bp-node" x="320" y="334" width="120" height="56" rx="6"/>
-            <text class="bp-title" x="380" y="367" text-anchor="middle">S3</text>
+            <rect class="bp-node" x="150" y="200" width="88" height="34" rx="6"/>
+            <text class="bp-title" x="194" y="222" text-anchor="middle">ALB</text>
 
-            <rect class="bp-node bp-node--pipe" x="16" y="216" width="112" height="56" rx="6"/>
-            <text class="bp-title" x="72" y="240" text-anchor="middle">GitHub</text>
-            <text class="bp-label" x="72" y="259" text-anchor="middle">Actions</text>
-            <rect class="bp-node bp-node--pipe" x="16" y="334" width="112" height="56" rx="6"/>
-            <text class="bp-title" x="72" y="367" text-anchor="middle">Terraform</text>
+            <rect class="bp-node bp-node--app" x="34" y="260" width="204" height="48" rx="6"/>
+            <text class="bp-title" x="136" y="281" text-anchor="middle">Serviço de preços</text>
+            <text class="bp-label" x="136" y="298" text-anchor="middle">.NET, ECS Fargate</text>
 
-            <path class="bp-wire" d="M82 58 H190"/>
-            <path class="bp-wire" d="M305 86 V216"/>
-            <path class="bp-wire" d="M270 272 V334"/>
-            <path class="bp-wire" d="M346 272 V334"/>
-            <path class="bp-wire bp-wire--iac" d="M72 272 V334"/>
-            <path class="bp-wire bp-wire--iac" d="M128 362 H150"/>
+            <rect class="bp-node" x="34" y="334" width="204" height="44" rx="6"/>
+            <text class="bp-title" x="136" y="353" text-anchor="middle">RDS</text>
+            <text class="bp-label" x="136" y="369" text-anchor="middle">histórico de operações</text>
 
-            <rect class="bp-oidc" x="96" y="290" width="44" height="22" rx="3"/>
-            <text class="bp-oidc-label" x="118" y="305" text-anchor="middle">OIDC</text>
+            <rect class="bp-node" x="272" y="260" width="68" height="48" rx="6"/>
+            <text class="bp-title" x="306" y="281" text-anchor="middle">S3</text>
+            <text class="bp-label" x="306" y="298" text-anchor="middle">auditoria</text>
+
+            <rect class="bp-node bp-node--pipe" x="10" y="446" width="228" height="40" rx="6"/>
+            <text class="bp-title" x="124" y="471" text-anchor="middle">GitHub Actions + Terraform</text>
+
+            <path class="bp-wire" marker-end="url(#bp-tip)" d="M118 58V260"/>
+            <path class="bp-wire" marker-end="url(#bp-tip)" d="M277 82V58"/>
+            <path class="bp-wire" d="M221 126V200"/>
+            <path class="bp-wire" d="M194 234V260"/>
+            <path class="bp-wire" marker-end="url(#bp-tip)" d="M136 308V334"/>
+            <path class="bp-wire" marker-end="url(#bp-tip)" d="M238 284H272"/>
+            <path class="bp-wire bp-wire--iac" marker-end="url(#bp-tip-iac)" d="M124 446V400"/>
+            <rect class="bp-oidc" x="100" y="414" width="48" height="20" rx="3"/>
+            <text class="bp-oidc-label" x="124" y="428" text-anchor="middle">OIDC</text>
           </svg>
         </figure>
       </div>
     </section>
 
-    <section class="section" id="trabalhos" aria-labelledby="trabalhos-title">
-      <div class="wrap">
-        <h2 id="trabalhos-title">Trabalhos selecionados</h2>
-        <div class="work">
-          <article class="work__item work__item--app">
-            <h3>Plataforma de câmbio e derivativos</h3>
-            <p>Aplicações de baixa latência para câmbio à vista e derivativos em uma instituição financeira, com ring buffer no padrão Disruptor, protocolo FIX, FpML e integração com Bloomberg, além de precificação de taxas com spread em tempo real via WebSocket.</p>
-            <p class="work__stack">Disruptor, FIX, FpML, Bloomberg, WebSocket</p>
-          </article>
-          <article class="work__item work__item--cloud">
-            <h3>Migração completa de plataforma da GCP para a AWS</h3>
-            <p>Planejamento e execução da troca de nuvem de uma plataforma em produção: contêineres, bancos de dados e armazenamento de arquivos, com a operação seguindo durante a mudança.</p>
-            <p class="work__stack">AWS, ECS Fargate, RDS, S3, Terraform</p>
-          </article>
-          <article class="work__item work__item--cloud">
-            <h3>Cadeia de suprimentos endurecida em vários times</h3>
-            <p>Durante uma onda de ataques a pacotes npm, padronizei o bloqueio de scripts de instalação, a rotação de credenciais e a revisão de workflows em todos os times de produto.</p>
-            <p class="work__stack">GitHub Actions, pnpm, npm</p>
-          </article>
-          <article class="work__item work__item--app">
-            <h3>App de finanças com criptografia por usuário</h3>
-            <p>Projeto próprio feito com Spec-Driven Development em Cloudflare Workers e D1: chave derivada por usuário com HKDF, campos cifrados em AES-256-GCM, login via Google OIDC e dados tratados conforme a LGPD.</p>
-            <p class="work__stack">Cloudflare Workers, D1, React</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section section--tint" id="trajetoria" aria-labelledby="trajetoria-title">
+    <section class="section section--tint" id="trajetoria" aria-labelledby="career-title">
       <div class="wrap split">
         <div class="split__head">
-          <h2 id="trajetoria-title">Trajetória</h2>
-          <p>Sou Ravs, fundador da Okada Systems. Comecei no suporte, construí carreira desenvolvendo em C# e .NET, inclusive para o mercado financeiro, e hoje lidero infraestrutura, segurança e DevOps.</p>
+          <h2 id="career-title">Trajetória</h2>
+          <p>Sou Ravel Okada, fundador da Okada Systems. Comecei no suporte, construí carreira desenvolvendo em C# e .NET, passei pelo mercado financeiro e hoje atuo como arquiteto de software e DevOps, com pós-graduação em Offensive Cyber Security.</p>
         </div>
         <ol class="timeline">
           <li class="timeline__item timeline__item--now">
             <h3>Fundador da Okada Systems</h3>
+            <p class="timeline__when">Hoje</p>
             <p>Consultoria em engenharia de software e cloud.</p>
           </li>
           <li class="timeline__item">
-            <h3>Head de Infraestrutura, antes DevOps Sênior</h3>
-            <p>Liderança de cloud, segurança e DevOps para vários times de produto, incluindo a migração completa de GCP para AWS.</p>
+            <h3>Arquiteto de software e DevOps</h3>
+            <p class="timeline__when">Desde março de 2025</p>
+            <p>Arquitetura, cloud e segurança para vários times de produto, incluindo a migração completa de GCP para AWS.</p>
           </li>
           <li class="timeline__item">
-            <h3>Engenharia de software no mercado financeiro</h3>
-            <p>Sistemas de câmbio e derivativos, plataforma de histórico de operações, microfrontends, BDD e precificação em tempo real.</p>
+            <h3>Engenharia de software no Itaú Unibanco</h3>
+            <p class="timeline__when">Setembro de 2021 a março de 2025</p>
+            <p>Câmbio e derivativos: baixa latência, precificação em tempo real, histórico de operações, microfrontends e BDD.</p>
           </li>
           <li class="timeline__item">
             <h3>Desenvolvedor de software</h3>
-            <p>Projetos internacionais em C#, Angular, Ext JS, SQL Server, Db2 e Azure.</p>
+            <p class="timeline__when">Maio de 2019 a setembro de 2021</p>
+            <p>De trainee a desenvolvedor, incluindo projetos para empresas dos Estados Unidos, com C#, Angular, Ext JS, SQL Server, Db2 e Azure.</p>
           </li>
           <li class="timeline__item">
             <h3>Suporte e infraestrutura</h3>
+            <p class="timeline__when">Julho de 2018 a abril de 2019</p>
             <p>Redes, servidores e atendimento, onde tudo começou.</p>
           </li>
         </ol>
       </div>
 
-      <div class="wrap edu">
-        <div>
-          <h3>Formação</h3>
-          <ul>
-            <li>Pós-graduação em Offensive Cyber Security, FIAP</li>
-            <li>Tecnólogo em Análise e Desenvolvimento de Sistemas, Fatec Taquaritinga</li>
-          </ul>
-        </div>
-        <div>
-          <h3>Certificações</h3>
-          <ul>
-            <li>HashiCorp Certified: Terraform Associate</li>
-            <li>Microsoft Certified: Azure Fundamentals</li>
-          </ul>
-        </div>
-        <div>
-          <h3>Ferramentas do dia a dia</h3>
-          <p>C#, .NET e ASP.NET Core, SQL Server, Python, Node.js, React, AWS, Terraform, GitHub Actions, Cloudflare, Docker e MongoDB Atlas.</p>
+      <div class="wrap">
+        <div class="edu">
+          <div>
+            <h3>Formação</h3>
+            <ul>
+              <li>Pós-graduação em Offensive Cyber Security, FIAP</li>
+              <li>Tecnólogo em Análise e Desenvolvimento de Sistemas, Fatec Taquaritinga</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Certificações</h3>
+            <ul>
+              <li>HashiCorp Certified: Terraform Associate</li>
+              <li>Microsoft Certified: Azure Fundamentals</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Ferramentas do dia a dia</h3>
+            <p>C#, .NET e ASP.NET Core, SQL Server, Python, Node.js, React, AWS, Terraform, GitHub Actions, Cloudflare, Docker e MongoDB Atlas.</p>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="contact" id="contato" aria-labelledby="contato-title">
+    <section class="section" id="contratacao" aria-labelledby="vendor-title">
+      <div class="wrap">
+        <div class="section__intro">
+          <h2 id="vendor-title">Para o seu time de segurança e compras</h2>
+          <p>O que costuma ser perguntado antes de contratar, já respondido.</p>
+        </div>
+        <div class="vendor">
+          <dl class="vendor__terms">
+            <div>
+              <dt>Confidencialidade</dt>
+              <dd>Assino acordo de confidencialidade (NDA) quando for necessário. Não publico nomes de clientes, e o seu também não vai aparecer aqui.</dd>
+            </div>
+            <div>
+              <dt>Inteligência artificial</dt>
+              <dd>Uso IA no desenvolvimento sem expor dados de clientes. Se a sua empresa preferir, trabalho com a ferramenta e a licença que o contrato oferecer.</dd>
+            </div>
+            <div>
+              <dt>Código e acesso</dt>
+              <dd>Tudo fica versionado no seu repositório, e o acesso à AWS usa credenciais temporárias, com privilégio mínimo.</dd>
+            </div>
+          </dl>
+          <dl class="vendor__card">
+            <div><dt>Empresa</dt><dd>Okada Systems</dd></div>
+            <div><dt>CNPJ</dt><dd class="vendor__id">69.819.341/0001-90</dd></div>
+            <div><dt>Responsável</dt><dd>Ravel Okada</dd></div>
+            <div><dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/ravel-okada-36317616b/" rel="noopener noreferrer">ravel-okada-36317616b</a></dd></div>
+            <div><dt>Atendimento</dt><dd>Remoto, no Brasil e no exterior</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="contact" id="contato" aria-labelledby="contact-title">
       <div class="wrap contact__inner">
-        <h2 id="contato-title">Conte o que você precisa construir ou colocar de pé.</h2>
-        <p>Atendimento remoto para empresas no Brasil e no exterior. Uma primeira conversa basta para entender o cenário e dizer com franqueza se faz sentido trabalharmos juntos.</p>
+        <h2 id="contact-title">Conte qual sistema precisa evoluir.</h2>
+        <p>No e-mail, descreva o sistema, a stack atual e o prazo. Não envie dados confidenciais: se precisar deles, assinamos o NDA antes. Uma primeira conversa costuma bastar para dizer com franqueza se faz sentido trabalharmos juntos.</p>
         <p class="contact__links">
-          <!--email_off--><a class="btn btn--primary" href="mailto:contato@okadasystems.com.br?subject=Projeto%20de%20software%20e%20cloud">contato@okadasystems.com.br</a><!--/email_off-->
+          <!--email_off--><a class="btn btn--primary" href="mailto:contato@okadasystems.com.br?subject=Sistema%20para%20o%20mercado%20financeiro">contato@okadasystems.com.br</a><!--/email_off-->
+          <a class="btn btn--ghost" href="https://www.linkedin.com/in/ravel-okada-36317616b/" rel="noopener noreferrer">LinkedIn</a>
           <a class="btn btn--ghost" href="https://github.com/okaada" rel="noopener noreferrer">GitHub</a>
-          <!-- <a class="btn btn--ghost" href="https://www.linkedin.com/in/SEU-PERFIL/" rel="noopener noreferrer">LinkedIn</a> -->
         </p>
       </div>
     </section>
@@ -327,7 +413,7 @@
 
   <footer class="footer">
     <div class="wrap footer__inner">
-      <p>© 2026 Okada Systems</p>
+      <p>© 2026 Okada Systems, CNPJ 69.819.341/0001-90</p>
       <p>Este site não usa cookies nem rastreadores.</p>
     </div>
   </footer>
