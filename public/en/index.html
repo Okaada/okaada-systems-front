@@ -28,7 +28,7 @@
 
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/site.css?v=ec24db8c">
+  <link rel="stylesheet" href="/assets/site.css?v=3cd0dbce">
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
@@ -263,13 +263,31 @@
             <rect class="bp-vpc" x="22" y="184" width="228" height="204" rx="4"/>
             <text class="bp-vpc-label" x="32" y="202">Private VPC</text>
 
+            <path class="bp-wire" marker-end="url(#bp-tip)" d="M118 58V260"/>
+            <path class="bp-wire" marker-end="url(#bp-tip)" d="M277 82V58"/>
+            <path class="bp-wire" d="M221 126V200"/>
+            <path class="bp-wire" d="M194 234V260"/>
+            <path class="bp-wire" marker-end="url(#bp-tip)" d="M136 308V334"/>
+            <path class="bp-wire" marker-end="url(#bp-tip)" d="M238 284H272"/>
+            <path class="bp-wire bp-wire--iac" marker-end="url(#bp-tip-iac)" d="M124 446V400"/>
+            <g class="bp-flow">
+              <circle class="bp-tick bp-tick--in" cx="118" cy="50" r="5"/>
+              <circle class="bp-tick bp-tick--rds" cx="136" cy="300" r="5"/>
+              <circle class="bp-tick bp-tick--s3" cx="230" cy="284" r="5"/>
+              <circle class="bp-tick bp-tick--out" cx="194" cy="268" r="5"/>
+              <circle class="bp-tick bp-tick--stale" cx="118" cy="50" r="5"/>
+              <rect class="bp-tick bp-tick--halt" x="189" y="263" width="10" height="10"/>
+            </g>
+
             <rect class="bp-node" x="10" y="10" width="140" height="48" rx="6"/>
             <text class="bp-title" x="80" y="31" text-anchor="middle">Price sources</text>
             <text class="bp-label" x="80" y="48" text-anchor="middle">FIX, Bloomberg</text>
 
-            <rect class="bp-node" x="204" y="10" width="146" height="48" rx="6"/>
+            <rect class="bp-node bp-node--desk" x="204" y="10" width="146" height="48" rx="6"/>
             <text class="bp-title" x="277" y="31" text-anchor="middle">Trading desk</text>
-            <text class="bp-label" x="277" y="48" text-anchor="middle">WebSocket</text>
+            <text class="bp-label bp-say bp-say--idle" x="277" y="48" text-anchor="middle">WebSocket</text>
+            <text class="bp-label bp-say bp-say--ok" x="277" y="48" text-anchor="middle">quote live</text>
+            <text class="bp-label bp-say bp-say--halt" x="277" y="48" text-anchor="middle">pair suspended</text>
 
             <rect class="bp-node" x="204" y="82" width="146" height="44" rx="6"/>
             <text class="bp-title" x="277" y="101" text-anchor="middle">Cloudflare</text>
@@ -280,7 +298,8 @@
 
             <rect class="bp-node bp-node--app" x="34" y="260" width="204" height="48" rx="6"/>
             <text class="bp-title" x="136" y="281" text-anchor="middle">Pricing service</text>
-            <text class="bp-label" x="136" y="298" text-anchor="middle">.NET, ECS Fargate</text>
+            <text class="bp-label bp-say bp-say--svc" x="136" y="298" text-anchor="middle">.NET, ECS Fargate</text>
+            <text class="bp-label bp-say bp-say--stale" x="136" y="298" text-anchor="middle">stale tick</text>
 
             <rect class="bp-node" x="34" y="334" width="204" height="44" rx="6"/>
             <text class="bp-title" x="136" y="353" text-anchor="middle">RDS</text>
@@ -293,16 +312,14 @@
             <rect class="bp-node bp-node--pipe" x="10" y="446" width="228" height="40" rx="6"/>
             <text class="bp-title" x="124" y="471" text-anchor="middle">GitHub Actions + Terraform</text>
 
-            <path class="bp-wire" marker-end="url(#bp-tip)" d="M118 58V260"/>
-            <path class="bp-wire" marker-end="url(#bp-tip)" d="M277 82V58"/>
-            <path class="bp-wire" d="M221 126V200"/>
-            <path class="bp-wire" d="M194 234V260"/>
-            <path class="bp-wire" marker-end="url(#bp-tip)" d="M136 308V334"/>
-            <path class="bp-wire" marker-end="url(#bp-tip)" d="M238 284H272"/>
-            <path class="bp-wire bp-wire--iac" marker-end="url(#bp-tip-iac)" d="M124 446V400"/>
             <rect class="bp-oidc" x="100" y="414" width="48" height="20" rx="3"/>
             <text class="bp-oidc-label" x="124" y="428" text-anchor="middle">OIDC</text>
           </svg>
+          <figcaption class="legend">
+            <span class="legend__key">A valid quote reaches the desk</span>
+            <span class="legend__key legend__key--stale">A tick older than 500 ms suspends the pair</span>
+            <label class="legend__pause"><input type="checkbox"> Pause animation</label>
+          </figcaption>
         </figure>
       </div>
     </section>
