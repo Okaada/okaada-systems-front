@@ -14,7 +14,7 @@ web
 
 ## Product Purpose
 
-Site institucional da Okada Systems, consultoria de engenharia de software e cloud conduzida pelo fundador, Ravs. Apresenta serviços, método, trabalhos e trajetória.
+Site institucional da Okada Systems, consultoria de engenharia de software e cloud conduzida pelo fundador, Ravel Okada. Apresenta serviços, método, trabalhos e trajetória.
 
 Sucesso é o visitante iniciar uma conversa por e-mail (`contato@okadasystems.com.br`). Inferido do site atual, onde esse é o único canal de contato direto.
 
@@ -44,14 +44,15 @@ A mesma pessoa que desenvolveu sistemas de câmbio e derivativos em C#/.NET tamb
 - Links `mailto:` ficam entre `<!--email_off-->` e `<!--/email_off-->`.
 - `npm run validate` precisa passar.
 
-**Em aberto**
-- Link do LinkedIn está comentado no HTML, sem URL definida.
+**Contratação (confirmado)**
+- Assina NDA quando necessário.
+- Usa IA sem expor dados de clientes e aceita trabalhar com a ferramenta e a licença oferecidas pelo contrato.
 
 ## Brand Commitments
 
 - Nome: Okada Systems. Domínio: `okadasystems.com.br`.
 - Voz em primeira pessoa do singular, a do fundador ("desenvolvo", "entrego"), sem "nós" corporativo. "Escrevemos juntos" é aceitável quando inclui o cliente.
-- Nunca citar nomes de empregadores ou clientes. Descrever por papel e setor.
+- Nunca citar nomes de clientes. Entre os empregadores, só o Itaú Unibanco está autorizado, sempre como emprego anterior e nunca como cliente. Os demais são descritos por papel e setor.
 - Marca atual: `public/favicon.svg` e o símbolo no cabeçalho.
 
 ## Evidence on Hand
@@ -61,9 +62,13 @@ Todo o conteúdo abaixo já está publicado em `public/index.html` e `public/en/
 - Trabalhos: plataforma de câmbio e derivativos, migração de GCP para AWS, cadeia de suprimentos endurecida em vários times, app de finanças com criptografia por usuário (projeto próprio).
 - Certificações: HashiCorp Certified: Terraform Associate; Microsoft Certified: Azure Fundamentals.
 - Formação: pós-graduação em Offensive Cyber Security (FIAP); tecnólogo em Análise e Desenvolvimento de Sistemas (Fatec Taquaritinga).
+- Itaú Unibanco: engenharia de câmbio e derivativos, setembro de 2021 a março de 2025 (LinkedIn do fundador). Desenvolvedor de software desde maio de 2019.
+- Atuação atual, desde março de 2025: apresentar como "arquiteto de software e DevOps", sem citar cargo de liderança nem empregador.
+- CNPJ: 69.819.341/0001-90.
+- LinkedIn: `https://www.linkedin.com/in/ravel-okada-36317616b/`.
 - GitHub: `https://github.com/okaada`.
 
-**Ausentes do repositório, não inventar:** depoimentos, logos ou nomes de clientes, métricas de resultado, preços e fotos. O trecho "p99 abaixo de 50 ms" no hero é um exemplo de especificação, não um resultado medido.
+**Ausentes do repositório, não inventar:** depoimentos, logos ou nomes de clientes, métricas de resultado, preços e fotos. O código e o limite de 500 ms no hero são um exemplo ilustrativo, não um resultado medido.
 
 ## Product Principles
 
